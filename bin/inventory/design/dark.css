@@ -1,0 +1,139 @@
+.root {
+    -fx-base: #000000;
+    -fx-background: #000000;
+    -fx-surface: #0D0D0D;
+    -fx-surface-alt: #1A1A1A;
+
+    -fx-text: #FFFFFF;
+    -fx-muted: #CCCCCC;
+
+    -fx-border: #555555;
+
+    -fx-primary: #FFFFFF;
+    -fx-primary-hover: #E0E0E0;
+    -fx-primary-light: #1A1A1A;
+    -fx-primary-shadow: rgba(255,255,255,0.15);
+
+    -fx-selection-bar: #FFFFFF;
+    -fx-selection-bar-text: #000000;
+
+    -fx-danger: #D32F2F;
+    -fx-danger-hover: #C62828;
+    -fx-danger-shadow: rgba(211,47,47,0.3);
+
+    -fx-success: #388E3C;
+    -fx-warning: #F57C00;
+
+    -fx-brand-bg: #E0E0E0;
+    -fx-brand-icon: rgba(0,0,0,0.08);
+
+    -fx-header-btn-text: #000000;
+    -fx-header-btn-border: #000000;
+    -fx-header-btn-hover: rgba(0,0,0,0.1);
+
+    -fx-btn-bg: #000000;
+    -fx-btn-text: #FFFFFF;
+    -fx-btn-border: #FFFFFF;
+    -fx-btn-hover-text: #FFFFFF;
+    -fx-btn-add-hover: #2E7D32;
+    -fx-btn-add-shadow: rgba(46,125,50,0.3);
+    -fx-btn-edit-hover: #F9A825;
+    -fx-btn-edit-hover-text: #000000;
+    -fx-btn-edit-shadow: rgba(249,168,37,0.3);
+    -fx-btn-delete-hover: #C62828;
+    -fx-btn-delete-shadow: rgba(198,40,40,0.3);
+}
+
+/* ---------- primary button (Save) ---------- */
+.btn-primary {
+    -fx-text-fill: #000000;
+}
+
+/* ---------- dark surface elevation shadows ---------- */
+.card {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 30, 0, 0, 6);
+}
+.stat-card {
+    -fx-background-color: #000000;
+    -fx-border-color: #FFFFFF;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0, 0, 2);
+}
+.stat-card:hover {
+    -fx-border-color: #CCCCCC;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 16, 0, 0, 4);
+}
+.form-container {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 20, 0, 0, 4);
+}
+.report-container {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 20, 0, 0, 4);
+}
+
+/* ---------- label overrides ---------- */
+.label {
+    -fx-text-fill: -fx-text;
+}
+.muted-label {
+    -fx-text-fill: -fx-muted;
+}
+
+/* ---------- table ---------- */
+.table-row-cell {
+    -fx-background-color: #000000;
+}
+.table-row-cell:odd {
+    -fx-background-color: #1A1A1A;
+}
+.table-row-cell:hover {
+    -fx-background-color: #2A2A2A;
+}
+.table-cell .text {
+    -fx-fill: #FFFFFF;
+}
+.table-row-cell:selected {
+    -fx-background-color: #FFFFFF;
+}
+.table-row-cell:selected .text {
+    -fx-fill: #000000;
+}
+.table-view .column-header-background {
+    -fx-background-color: #0D0D0D;
+}
+
+/* ---------- overlay refinements ---------- */
+.overlay-backdrop {
+    -fx-background-color: rgba(0,0,0,0.6);
+}
+.overlay-panel {
+    -fx-background-color: #000000;
+}
+
+/* ---------- Inventory Manager header ---------- */
+.top-bar-brand {
+    -fx-background-color: #E0E0E0;
+}
+.top-bar-brand .label {
+    -fx-text-fill: #000000;
+}
+.top-bar-brand-small {
+    -fx-text-fill: rgba(0,0,0,0.55);
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ---------- Status Bar ---------- */
+.status-bar {
+    -fx-background-color: #0D0D0D;
+}
+.status-bar .label {
+    -fx-text-fill: #CCCCCC;
+}
+
+/* ---------- top bar border ---------- */
+.top-bar {
+    -fx-border-color: #2A2A2A;
+}
