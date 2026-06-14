@@ -2,12 +2,13 @@ package inventory.ui;
 
 // ---------- imports ----------
 import inventory.design.ThemeManager;
-import inventory.model.Item;
+import inventory.Item;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -38,66 +39,43 @@ public class MainView {
         welcomeLabel = new Label();
         welcomeLabel.getStyleClass().add("welcome-label");
 
-        addBtn = new Button("Add Item");
+        addBtn = new Button("Add Item", IconFactory.icon("plus"));
         addBtn.getStyleClass().addAll("btn", "btn-add", "btn-sm");
-        editBtn = new Button("Edit Item");
+        editBtn = new Button("Edit Item", IconFactory.icon("edit"));
         editBtn.getStyleClass().addAll("btn", "btn-edit", "btn-sm");
-        deleteBtn = new Button("Delete Item");
+        deleteBtn = new Button("Delete", IconFactory.icon("delete"));
         deleteBtn.getStyleClass().addAll("btn", "btn-delete", "btn-sm");
-        reportBtn = new Button("Inventory Report");
+        reportBtn = new Button("Report", IconFactory.icon("report"));
         reportBtn.getStyleClass().addAll("btn", "btn-ghost", "btn-sm");
 
-        switchThemeBtn = new Button("Switch theme");
+        switchThemeBtn = new Button("Theme", IconFactory.icon("theme"));
         switchThemeBtn.getStyleClass().add("header-btn");
-        logoutBtn = new Button("Logout");
+        logoutBtn = new Button("Logout", IconFactory.icon("logout"));
         logoutBtn.getStyleClass().add("header-btn");
-
-        // --- top brand bar ---
-        Label appName = new Label("Inventory Manager");
-        Label appVer = new Label("v1.0");
-        appVer.getStyleClass().add("top-bar-brand-small");
-
-        Region headerSpacer = new Region();
-        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
-
-        HBox topBar = new HBox(8, appName, appVer, headerSpacer, switchThemeBtn, logoutBtn);
-        topBar.getStyleClass().addAll("top-bar-brand", "top-bar");
 
         // --- stats cards ---
         totalItemsLabel = new Label("0");
-        totalItemsLabel.getStyleClass().add("stat-value");
-        Label totalItemsTitle = new Label("Total Items");
-        totalItemsTitle.getStyleClass().add("stat-label");
-        VBox totalCard = new VBox(2, totalItemsLabel, totalItemsTitle);
-        totalCard.getStyleClass().add("stat-card");
+        VBox totalCard = createStatCard(totalItemsLabel, "Total Items", "Tracked inventory", "TI", "stat-total");
 
         lowStockLabel = new Label("0");
-        lowStockLabel.getStyleClass().add("stat-value");
-        Label lowStockTitle = new Label("Low Stock");
-        lowStockTitle.getStyleClass().add("stat-label");
-        VBox lowCard = new VBox(2, lowStockLabel, lowStockTitle);
-        lowCard.getStyleClass().add("stat-card");
+        VBox lowCard = createStatCard(lowStockLabel, "Low Stock", "Needs attention", "LS", "stat-alert");
 
         categoriesLabel = new Label("0");
-        categoriesLabel.getStyleClass().add("stat-value");
-        Label categoriesTitle = new Label("Categories");
-        categoriesTitle.getStyleClass().add("stat-label");
-        VBox catCard = new VBox(2, categoriesLabel, categoriesTitle);
-        catCard.getStyleClass().add("stat-card");
+        VBox catCard = createStatCard(categoriesLabel, "Categories", "Active groups", "CA", "stat-category");
 
         totalValueLabel = new Label("$0.00");
-        totalValueLabel.getStyleClass().add("stat-value");
-        Label totalValueTitle = new Label("Total Value");
-        totalValueTitle.getStyleClass().add("stat-label");
-        VBox valueCard = new VBox(2, totalValueLabel, totalValueTitle);
-        valueCard.getStyleClass().add("stat-card");
+        VBox valueCard = createStatCard(totalValueLabel, "Total Value", "Stock capital", "TV", "stat-value-card");
 
         HBox statsRow = new HBox(16, totalCard, lowCard, catCard, valueCard);
         statsRow.getStyleClass().add("stats-row");
+        for (Node card : statsRow.getChildren()) {
+            HBox.setHgrow(card, Priority.ALWAYS);
+        }
 
         // --- item table ---
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No items in inventory"));
+        table.getStyleClass().add("inventory-table");
 
         TableColumn<Item, String> skuCol = new TableColumn<>("SKU");
         skuCol.setPrefWidth(100);
@@ -126,11 +104,17 @@ public class MainView {
         catCol.setPrefWidth(100);
         catCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCategory()));
 
-        table.getColumns().addAll(skuCol, nameCol, descCol, qtyCol, priceCol, catCol);
+        table.getColumns().add(skuCol);
+        table.getColumns().add(nameCol);
+        table.getColumns().add(descCol);
+        table.getColumns().add(qtyCol);
+        table.getColumns().add(priceCol);
+        table.getColumns().add(catCol);
         table.setItems(items);
+        table.getSortOrder().add(skuCol);
         table.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
-        // --- toolbar ---
+        // --- workspace header and toolbar ---
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
@@ -141,22 +125,54 @@ public class MainView {
         toolbar.getStyleClass().add("toolbar");
         toolbar.getChildren().addAll(welcomeLabel, spacer, addBtn, editBtn, deleteBtn, divider, reportBtn);
 
+        Label sectionKicker = new Label("LIVE OVERVIEW");
+        sectionKicker.getStyleClass().add("section-kicker");
+
+        Label pageTitle = new Label("Inventory Control");
+        pageTitle.getStyleClass().add("page-title");
+
+        Label pageSubtitle = new Label("Monitor stock levels, item value, and category coverage from one workspace.");
+        pageSubtitle.getStyleClass().add("page-subtitle");
+
+        VBox titleBlock = new VBox(4, sectionKicker, pageTitle, pageSubtitle);
+        titleBlock.getStyleClass().add("workspace-title-block");
+
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        HBox topBar = new HBox(10, titleBlock, topSpacer, switchThemeBtn, logoutBtn);
+        topBar.getStyleClass().add("workspace-header");
+
+        Label tableTitle = new Label("Stock Ledger");
+        tableTitle.getStyleClass().add("panel-title");
+
+        Label tableHint = new Label("Select a row to edit or remove an item.");
+        tableHint.getStyleClass().add("panel-hint");
+
+        VBox tableHeading = new VBox(2, tableTitle, tableHint);
+        tableHeading.getStyleClass().add("panel-heading");
+
+        VBox tablePanel = new VBox(12, tableHeading, table);
+        tablePanel.getStyleClass().add("table-panel");
+        VBox.setVgrow(table, Priority.ALWAYS);
+        VBox.setMargin(tablePanel, new Insets(0, 24, 18, 24));
+
         // --- status bar ---
         HBox statusBar = new HBox();
         statusBar.getStyleClass().add("status-bar");
-        statusBar.getChildren().add(statusLabel);
+        statusBar.getChildren().addAll(IconFactory.icon("inventory"), statusLabel);
 
         // --- main content (behind overlay) ---
         VBox mainContent = new VBox();
-        mainContent.getChildren().addAll(topBar, statsRow, toolbar, table);
-        VBox.setVgrow(table, Priority.ALWAYS);
+        mainContent.getStyleClass().add("main-content");
+        mainContent.getChildren().addAll(topBar, statsRow, toolbar, tablePanel);
+        VBox.setVgrow(tablePanel, Priority.ALWAYS);
         mainContent.getChildren().add(statusBar);
 
         // --- overlay backdrop ---
         backdrop = new Region();
         backdrop.getStyleClass().add("overlay-backdrop");
         backdrop.setVisible(false);
-        backdrop.setOnMouseClicked(e -> hideOverlay());
 
         // --- overlay panel (right slide-in) ---
         overlayPanel = new VBox();
@@ -173,10 +189,40 @@ public class MainView {
         overlayLayer.getStyleClass().add("root");
         overlayLayer.getChildren().addAll(mainContent, backdrop, overlayWrapper);
 
-        Scene scene = new Scene(overlayLayer, 1100, 720);
+        Scene scene = new Scene(overlayLayer, 1280, 720);
         ThemeManager.getInstance().registerScene(scene);
         stage.setTitle("Inventory Management System");
         stage.setScene(scene);
+    }
+
+    private VBox createStatCard(Label valueLabel, String title, String caption, String badgeText, String variantClass) {
+        Label badge = new Label(badgeText);
+        badge.getStyleClass().add("stat-badge-text");
+        StackPane badgeFrame = new StackPane(badge);
+        badgeFrame.getStyleClass().add("stat-badge");
+
+        Label titleLabel = new Label(title.toUpperCase());
+        titleLabel.getStyleClass().add("stat-label");
+
+        Region titleSpacer = new Region();
+        HBox.setHgrow(titleSpacer, Priority.ALWAYS);
+
+        HBox titleRow = new HBox(8, titleLabel, titleSpacer, badgeFrame);
+        titleRow.getStyleClass().add("stat-title-row");
+
+        valueLabel.getStyleClass().add("stat-value");
+        valueLabel.setMaxWidth(Double.MAX_VALUE);
+
+        Label captionLabel = new Label(caption);
+        captionLabel.getStyleClass().add("stat-caption");
+
+        Region accent = new Region();
+        accent.getStyleClass().add("stat-accent");
+
+        VBox card = new VBox(7, titleRow, valueLabel, captionLabel, accent);
+        card.getStyleClass().addAll("stat-card", variantClass);
+        card.setMaxWidth(Double.MAX_VALUE);
+        return card;
     }
 
     // ---------- overlay control ----------
@@ -214,6 +260,10 @@ public class MainView {
 
     public void setStatusText(String text) {
         statusLabel.setText(text);
+    }
+
+    public void postInit() {
+        backdrop.setOnMouseClicked(e -> hideOverlay());
     }
 
     // ---------- accessors ----------

@@ -58,7 +58,7 @@ mindmap
 
 ## Architecture Overview
 
-The application follows a strict **5-layer MVC architecture**:
+The application follows a strict **3-layer MVC architecture** with an **Active Record** pattern:
 
 ```mermaid
 flowchart TB
@@ -77,21 +77,11 @@ flowchart TB
         ReportController
     end
 
-    subgraph "Service Layer (inventory.service)"
-        AuthService
-        InventoryService
-    end
-
-    subgraph "Data Access Layer (inventory.dao)"
-        Database
-        ItemDAO
-        UserDAO
-    end
-
     subgraph "Model Layer (inventory.model)"
         Item
-        User((User))
-        Role((Role))
+        User
+        Role
+        Database
     end
 
     subgraph "Reporting (inventory.report)"
@@ -110,18 +100,12 @@ flowchart TB
     ItemFormView --> ItemFormController
     ReportView --> ReportController
 
-    LoginController --> AuthService
-    MainController --> AuthService
-    MainController --> InventoryService
-    ItemFormController --> InventoryService
-    ReportController --> InventoryService
+    LoginController --> User
+    MainController --> Item
+    MainController --> User
+    ItemFormController --> Item
+    ReportController --> Item
     ReportController --> ReportManager
-
-    AuthService --> UserDAO
-    InventoryService --> ItemDAO
-
-    UserDAO --> Database
-    ItemDAO --> Database
 
     Database --> Item
     Database --> User
@@ -129,7 +113,6 @@ flowchart TB
     User --> Role
 
     ReportManager --> Item
-    ReportManager -.-> jrxml_backup[(inventory_report.jrxml<br/>backup only)]
 
     ThemeManager -.-> LoginView
     ThemeManager -.-> MainView
@@ -138,7 +121,8 @@ flowchart TB
 ### Key Architectural Decisions
 
 - **Single-window UI**: Login and Main scenes share one JavaFX `Stage`; forms and reports use inline overlay panels instead of separate dialog windows.
-- **Singleton services**: `AuthService` holds the current user session; `Database` uses a singleton connection manager.
+- **Active Record pattern**: Model classes expose public static CRUD methods (`Item.findAll()`, `User.findByUsername()`), replacing the separate DAO and Service layers. Controllers call models directly.
+- **Singleton connection**: `Database` uses a singleton connection manager.
 - **Lazy report compilation**: Programmatic `JasperDesign` is built once on first use and cached.
 - **CSS variable theming**: Light/dark themes use looked-up CSS custom properties (`-fx-primary`, `-fx-surface`, etc.) swapped at runtime.
 
@@ -166,19 +150,12 @@ OOP/
 └── src/
     └── inventory/
         ├── App.java              # Application entry point
-        ├── ModuleDiag.java       # Module system diagnostics
-        ├── ModuleDiag2.java      # Classpath diagnostics
         │
         ├── controller/
         │   ├── LoginController.java
         │   ├── MainController.java
         │   ├── ItemFormController.java
         │   └── ReportController.java
-        │
-        ├── dao/
-        │   ├── Database.java     # SQLite connection + schema init
-        │   ├── ItemDAO.java      # Items CRUD
-        │   └── UserDAO.java      # User queries
         │
         ├── design/
         │   ├── ThemeManager.java # Light/dark theme switcher
@@ -187,16 +164,13 @@ OOP/
         │   └── dark.css          # Dark theme variables
         │
         ├── model/
-        │   ├── Item.java         # Inventory item POJO
-        │   ├── User.java         # User POJO
+        │   ├── Database.java     # SQLite connection + schema init
+        │   ├── Item.java         # Inventory item POJO with static CRUD
+        │   ├── User.java         # User POJO with static query
         │   └── Role.java         # ADMIN / STAFF enum
         │
         ├── report/
         │   └── ReportManager.java # JasperReports + AWT print
-        │
-        ├── service/
-        │   ├── AuthService.java  # Login/logout + role checks
-        │   └── InventoryService.java # Business logic facade
         │
         └── ui/
             ├── LoginView.java    # Login screen
@@ -212,7 +186,7 @@ OOP/
 
 ### 1. Model Layer (`inventory.model`)
 
-Plain Old Java Objects (POJOs) representing domain entities.
+Domain entities with **Active Record** pattern — each model class carries its own static CRUD methods, eliminating the need for a separate DAO layer.
 
 ```mermaid
 classDiagram
@@ -236,6 +210,13 @@ classDiagram
         +getQuantity() int
         +getPrice() double
         +getCategory() String
+        +static findAll() List~Item~
+        +static findById(int) Item
+        +static findBySku(String) Item
+        +static findMaxSku() String
+        +static insert(Item)
+        +static update(Item)
+        +static delete(int)
     }
 
     class User {
@@ -245,7 +226,7 @@ classDiagram
         -Role role
         +getUsername() String
         +getRole() Role
-        +isAdmin() boolean
+        +static findByUsername(String) User
     }
 
     class Role {
@@ -254,13 +235,6 @@ classDiagram
         STAFF
     }
 
-    User --> Role
-```
-
-### 2. Data Access Layer (`inventory.dao`)
-
-```mermaid
-classDiagram
     class Database {
         -String URL
         -static Database instance
@@ -269,22 +243,9 @@ classDiagram
         +initSchema()
     }
 
-    class ItemDAO {
-        +findAll() List~Item~
-        +findById(int) Item
-        +findBySku(String) Item
-        +findMaxSku() String
-        +insert(Item)
-        +update(Item)
-        +delete(int)
-    }
-
-    class UserDAO {
-        +findByUsername(String) User
-    }
-
-    ItemDAO --> Database : uses
-    UserDAO --> Database : uses
+    User --> Role
+    Item --> Database : uses
+    User --> Database : uses
 ```
 
 `Database.java` uses a **thread-safe singleton** pattern:
@@ -298,50 +259,18 @@ public static synchronized Database getInstance() {
 
 Schema initialization runs on every connection and uses `CREATE TABLE IF NOT EXISTS` with `INSERT OR IGNORE` for seed data, making it safe for repeated runs.
 
-### 3. Service Layer (`inventory.service`)
+### 2. Controller Layer (`inventory.controller`)
 
-```mermaid
-classDiagram
-    class AuthService {
-        -UserDAO userDAO
-        -User currentUser
-        +login(String, String) boolean
-        +logout()
-        +isAdmin() boolean
-        +isLoggedIn() boolean
-        +getCurrentUsername() String
-        +getCurrentRole() Role
-    }
-
-    class InventoryService {
-        -ItemDAO itemDAO
-        +getAllItems() List~Item~
-        +getItem(int) Item
-        +isSkuTaken(String) boolean
-        +generateNextSku() String
-        +addItem(Item)
-        +updateItem(Item)
-        +deleteItem(int)
-    }
-
-    AuthService --> UserDAO
-    InventoryService --> ItemDAO
-```
-
-`AuthService` maintains the active user session in memory. On login success, the `User` object (with role) is stored and accessible throughout the application via `getCurrentUsername()` and `getCurrentRole()`. On logout, `currentUser` is set to `null`.
-
-### 4. Controller Layer (`inventory.controller`)
-
-Controllers wire views to services. Each controller handles user interactions, coordinates data flow, and enforces business rules.
+Controllers wire views directly to model static methods. Each controller handles user interactions, coordinates data flow, and enforces business rules. The current `User` object is passed between controllers as a parameter (no singleton session service).
 
 | Controller | Responsibilities |
 |---|---|
-| `LoginController` | Validates credentials, navigates to Main or shows error |
-| `MainController` | Loads table data, computes stats, enforces role visibility, orchestrates CRUD and report overlays |
-| `ItemFormController` | Manages add/edit form lifecycle, auto-fills next SKU, validates category & description, saves via service |
-| `ReportController` | Builds report text, wires print and PDF export buttons |
+| `LoginController` | Calls `User.findByUsername()`, validates password, passes `User` to `MainController` |
+| `MainController` | Calls `Item.findAll()`/`Item.delete()`, computes stats, enforces role visibility via `currentUser.getRole()`, orchestrates CRUD and report overlays |
+| `ItemFormController` | Calls `Item.findMaxSku()`/`Item.findBySku()`/`Item.insert()`/`Item.update()`, manages add/edit form lifecycle |
+| `ReportController` | Calls `Item.findAll()`, builds report text, wires print and PDF export buttons |
 
-### 5. Presentation Layer (`inventory.ui`)
+### 3. Presentation Layer (`inventory.ui`)
 
 All views are JavaFX layouts built programmatically (no FXML). The UI uses a **right-slide overlay panel** system for forms and reports instead of separate dialog windows.
 
@@ -459,31 +388,26 @@ sequenceDiagram
     actor User
     participant LoginView
     participant LoginController
-    participant AuthService
-    participant UserDAO
+    participant User
     participant Database
 
     User->>LoginView: Enter credentials
     LoginView->>LoginController: Click Sign In
-    LoginController->>AuthService: login(username, password)
-    AuthService->>UserDAO: findByUsername(username)
-    UserDAO->>Database: SELECT * FROM users WHERE username = ?
-    Database-->>UserDAO: ResultSet
-    UserDAO-->>AuthService: User object
-    AuthService->>AuthService: compare passwords
+    LoginController->>User: findByUsername(username)
+    User->>Database: SELECT * FROM users WHERE username = ?
+    Database-->>User: ResultSet
+    User-->>LoginController: User object (or null)
+    LoginController->>LoginController: compare passwords
     alt Success
-        AuthService->>AuthService: set currentUser
-        AuthService-->>LoginController: true
-        LoginController->>MainController: show()
+        LoginController->>MainController: show(stage, currentUser)
         MainController->>MainView: render dashboard
-        MainController->>AuthService: isAdmin()?
+        MainController->>MainController: currentUser.getRole() == ADMIN?
         alt Admin
             MainController->>MainView: show Add/Edit/Delete buttons
         else Staff
             MainController->>MainView: hide Add/Edit/Delete buttons
         end
     else Failure
-        AuthService-->>LoginController: false
         LoginController->>LoginView: show error
     end
 ```
@@ -512,8 +436,7 @@ sequenceDiagram
     participant MainView
     participant MainController
     participant ReportController
-    participant InventoryService
-    participant ItemDAO
+    participant Item
     participant ReportView
     participant ReportManager
     participant JasperReports
@@ -521,10 +444,8 @@ sequenceDiagram
     User->>MainView: Click "Inventory Report"
     MainView->>MainController: handleReport()
     MainController->>ReportController: show(showOverlay, hideOverlay)
-    ReportController->>InventoryService: getAllItems()
-    InventoryService->>ItemDAO: findAll()
-    ItemDAO-->>InventoryService: List<Item>
-    InventoryService-->>ReportController: List<Item>
+    ReportController->>Item: findAll()
+    Item-->>ReportController: List<Item>
     ReportController->>ReportController: build text report
     ReportController->>ReportView: new ReportView(hideOverlay)
     ReportController->>ReportView: setReportText(text)
@@ -706,17 +627,16 @@ sequenceDiagram
     participant MainController
     participant ItemFormController
     participant ItemFormView
-    participant InventoryService
-    participant ItemDAO
+    participant Item
     participant Database
 
     Admin->>MainView: Click "Add Item"
     MainView->>MainController: handleAdd()
-    MainController->>ItemFormController: new(null, service, refresh)
+    MainController->>ItemFormController: new(null, refresh)
     MainController->>ItemFormController: show(showOverlay, hideOverlay)
     ItemFormController->>ItemFormView: new(null, onSave, onClose)
-    ItemFormController->>InventoryService: generateNextSku()
-    InventoryService-->>ItemFormController: "SKU-001"
+    ItemFormController->>Item: findMaxSku()
+    Item-->>ItemFormController: "SKU-001"
     ItemFormController->>ItemFormView: setInitialSku(nextSku)
     ItemFormController->>MainView: showOverlay(formContent)
     Admin->>ItemFormView: Fill form fields
@@ -726,9 +646,8 @@ sequenceDiagram
         ItemFormView->>ItemFormView: show error label
     else Validation passes
         ItemFormView->>ItemFormController: onSave.accept(formData)
-        ItemFormController->>InventoryService: addItem(item)
-        InventoryService->>ItemDAO: insert(item)
-        ItemDAO->>Database: INSERT INTO items ...
+        ItemFormController->>Item: insert(item)
+        Item->>Database: INSERT INTO items ...
         ItemFormController->>MainController: onSaved.run()
         MainController->>MainView: refreshItems()
         MainController->>MainView: hideOverlay()
@@ -809,7 +728,7 @@ java --module-path lib --add-modules javafx.controls,javafx.fxml \
 
 ### Theme Switching
 
-- Click **Switch Theme** button in the header (toggles between light and dark), or use the menu bar items
+- Click **Switch Theme** button in the header (toggles between light and dark)
 - Instant switch across the entire UI via CSS variable swap
 
 ---

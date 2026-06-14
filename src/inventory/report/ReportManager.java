@@ -1,7 +1,7 @@
 package inventory.report;
 
 // ---------- imports ----------
-import inventory.model.Item;
+import inventory.Item;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperExportManager;

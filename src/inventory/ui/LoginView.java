@@ -14,42 +14,57 @@ public class LoginView {
     private final TextField userField;
     private final PasswordField passField;
     private final Button loginBtn;
+    private final Button switchThemeBtn;
     private final Label errorLabel;
 
     public LoginView(Stage stage) {
         this.stage = stage;
 
+        // --- header bar ---
+        Label headerTitle = new Label("Inventory Manager");
+        headerTitle.getStyleClass().add("page-title");
+
+        switchThemeBtn = new Button("Theme", IconFactory.icon("theme"));
+        switchThemeBtn.getStyleClass().add("header-btn");
+
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+
+        HBox header = new HBox(10, headerTitle, headerSpacer, switchThemeBtn);
+        header.getStyleClass().add("workspace-header");
+
         // --- left brand panel ---
-        Label iconLabel = new Label("IM");
-        StackPane iconArea = new StackPane(iconLabel);
+        StackPane iconArea = new StackPane(IconFactory.icon("inventory"));
         iconArea.getStyleClass().add("login-brand-icon");
 
         Label brandTitle = new Label("Inventory Manager");
         brandTitle.getStyleClass().add("login-brand-title");
 
-        Label brandSub = new Label("Track, manage, and report on your inventory in real time.");
+        Label brandSub = new Label("A focused stock-control workspace for tracking inventory, value, reports, and roles.");
         brandSub.getStyleClass().add("login-brand-subtitle");
 
         VBox features = new VBox(10);
         features.getStyleClass().add("login-brand-features");
-        for (String text : new String[]{"Real-time inventory tracking", "Multi-user role management", "Export & reporting tools"}) {
-            Region dot = new Region();
-            dot.getStyleClass().add("login-brand-feature-dot");
-            Label ft = new Label(text);
-            HBox row = new HBox(10, dot, ft);
+        String[][] featureRows = {
+                {"box", "Live stock ledger"},
+                {"shield", "Role-aware access"},
+                {"report", "Printable reports"}
+        };
+        for (String[] rowData : featureRows) {
+            Label ft = new Label(rowData[1]);
+            HBox row = new HBox(10, IconFactory.icon(rowData[0]), ft);
             row.getStyleClass().add("login-brand-feature");
             features.getChildren().add(row);
         }
 
         VBox brandPanel = new VBox(16, iconArea, brandTitle, brandSub, features);
         brandPanel.getStyleClass().add("login-brand");
-        brandPanel.setMinWidth(280);
-        brandPanel.setMaxWidth(480);
+        brandPanel.setMinWidth(320);
 
         // --- right form panel ---
         VBox card = new VBox(16);
         card.getStyleClass().add("card");
-        card.setMaxWidth(400);
+        card.setMaxWidth(460);
         card.setAlignment(Pos.CENTER);
 
         Region accentLine = new Region();
@@ -58,7 +73,7 @@ public class LoginView {
         Label title = new Label("Welcome back");
         title.getStyleClass().add("card-header");
 
-        Label subtitle = new Label("Sign in to your account");
+        Label subtitle = new Label("Sign in to continue managing inventory.");
         subtitle.getStyleClass().add("card-subtitle");
 
         Label hint = new Label("Demo: admin/admin123 or staff/staff123");
@@ -84,9 +99,10 @@ public class LoginView {
         passField.setPromptText("Enter password");
         passField.setPrefWidth(260);
 
-        loginBtn = new Button("Sign In");
+        loginBtn = new Button("Sign In", IconFactory.icon("logout"));
         loginBtn.getStyleClass().addAll("btn", "btn-primary");
         loginBtn.setPrefWidth(260);
+        loginBtn.setMaxWidth(Double.MAX_VALUE);
 
         errorLabel = new Label();
         errorLabel.getStyleClass().addAll("error-label", "error-box");
@@ -109,15 +125,18 @@ public class LoginView {
         formPanel.setAlignment(Pos.CENTER);
 
         // --- root split layout ---
-        HBox root = new HBox(brandPanel, formPanel);
+        HBox split = new HBox(brandPanel, formPanel);
         HBox.setHgrow(formPanel, Priority.ALWAYS);
-        root.getStyleClass().addAll("root", "login-root");
+        split.getStyleClass().addAll("root", "login-root");
+        VBox.setVgrow(split, Priority.ALWAYS);
 
-        Scene scene = new Scene(root, 900, 600);
+        VBox root = new VBox(header, split);
+
+        Scene scene = new Scene(root, 1280, 720);
         scene.widthProperty().addListener((obs, oldVal, newVal) -> {
-            brandPanel.setPrefWidth(newVal.doubleValue() * 0.35);
+            brandPanel.setPrefWidth(newVal.doubleValue() * 0.42);
         });
-        brandPanel.setPrefWidth(scene.getWidth() * 0.35);
+        brandPanel.setPrefWidth(scene.getWidth() * 0.42);
         ThemeManager.getInstance().registerScene(scene);
         stage.setTitle("Inventory Management System - Login");
         stage.setScene(scene);
@@ -129,6 +148,7 @@ public class LoginView {
     public TextField getUserField() { return userField; }
     public PasswordField getPassField() { return passField; }
     public Button getLoginBtn() { return loginBtn; }
+    public Button getSwitchThemeBtn() { return switchThemeBtn; }
     public void showError(String msg) {
         errorLabel.setText(msg);
         errorLabel.setVisible(true);

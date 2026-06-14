@@ -1,17 +1,17 @@
 .root {
     -fx-base: #F5F5F5;
-    -fx-background: #F5F5F5;
+    -fx-background: #F4F5F7;
     -fx-surface: #FFFFFF;
-    -fx-surface-alt: #EBEBEB;
+    -fx-surface-alt: #ECEFF3;
 
     -fx-text: #1A1A1A;
-    -fx-muted: #757575;
+    -fx-muted: #6B7280;
 
-    -fx-border: #CCCCCC;
+    -fx-border: #D7DCE3;
 
-    -fx-primary: #404040;
-    -fx-primary-hover: #2B2B2B;
-    -fx-primary-light: #EBEBEB;
+    -fx-primary: #2F343B;
+    -fx-primary-hover: #1F2328;
+    -fx-primary-light: #E7EBF0;
     -fx-primary-shadow: rgba(64,64,64,0.25);
 
     -fx-selection-bar: #404040;
@@ -28,7 +28,7 @@
     -fx-header-btn-border: #FFFFFF;
     -fx-header-btn-hover: rgba(255,255,255,0.15);
 
-    -fx-brand-bg: linear-gradient(from 0% 0% to 100% 100%, #595959, #404040);
+    -fx-brand-bg: linear-gradient(from 0% 0% to 100% 100%, #3B424B, #20242A);
     -fx-brand-icon: rgba(255,255,255,0.15);
 
     -fx-btn-bg: #F5F5F5;

@@ -1,0 +1,45 @@
+.root {
+    -fx-base: #F5F5F5;
+    -fx-background: #F4F5F7;
+    -fx-surface: #FFFFFF;
+    -fx-surface-alt: #ECEFF3;
+
+    -fx-text: #1A1A1A;
+    -fx-muted: #6B7280;
+
+    -fx-border: #D7DCE3;
+
+    -fx-primary: #2F343B;
+    -fx-primary-hover: #1F2328;
+    -fx-primary-light: #E7EBF0;
+    -fx-primary-shadow: rgba(64,64,64,0.25);
+
+    -fx-selection-bar: #404040;
+    -fx-selection-bar-text: #FFFFFF;
+
+    -fx-danger: #D32F2F;
+    -fx-danger-hover: #B71C1C;
+    -fx-danger-shadow: rgba(211,47,47,0.25);
+
+    -fx-success: #388E3C;
+    -fx-warning: #F57C00;
+
+    -fx-header-btn-text: #FFFFFF;
+    -fx-header-btn-border: #FFFFFF;
+    -fx-header-btn-hover: rgba(255,255,255,0.15);
+
+    -fx-brand-bg: linear-gradient(from 0% 0% to 100% 100%, #3B424B, #20242A);
+    -fx-brand-icon: rgba(255,255,255,0.15);
+
+    -fx-btn-bg: #F5F5F5;
+    -fx-btn-text: #404040;
+    -fx-btn-border: #404040;
+    -fx-btn-hover-text: #FFFFFF;
+    -fx-btn-add-hover: #2E7D32;
+    -fx-btn-add-shadow: rgba(46,125,50,0.25);
+    -fx-btn-edit-hover: #F9A825;
+    -fx-btn-edit-hover-text: #FFFFFF;
+    -fx-btn-edit-shadow: rgba(249,168,37,0.25);
+    -fx-btn-delete-hover: #C62828;
+    -fx-btn-delete-shadow: rgba(198,40,40,0.25);
+}
