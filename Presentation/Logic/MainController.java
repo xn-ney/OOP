@@ -1,25 +1,28 @@
-package inventory;
+package inventory.controller;
 
-// ---------- imports ----------
 import inventory.design.ThemeManager;
+import inventory.model.Item;
+import inventory.model.Role;
+import inventory.model.User;
+import inventory.model.ItemService;
 import inventory.ui.MainView;
 import inventory.ui.UIUtil;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
-// ---------- handles dashboard logic ----------
 public class MainController {
     private final Stage stage;
     private final User currentUser;
+    private final ItemService itemService;
     private MainView view;
 
     public MainController(Stage stage, User currentUser) {
         this.stage = stage;
         this.currentUser = currentUser;
+        this.itemService = new ItemService();
     }
 
-    // ---------- show dashboard ----------
     public void show() {
         view = new MainView(stage);
         view.postInit();
@@ -44,14 +47,13 @@ public class MainController {
         view.show();
     }
 
-    // ---------- refresh table and stats ----------
     private void refreshItems() {
         try {
-            java.util.List<Item> items = Item.findAll();
+            java.util.List<Item> items = itemService.findAll();
             view.setItems(items);
-            long lowStock = items.stream().filter(i -> i.getQuantity() < 10).count();
-            long categories = items.stream().map(Item::getCategory).filter(c -> c != null && !c.isBlank()).distinct().count();
-            double totalValue = items.stream().mapToDouble(i -> i.getQuantity() * i.getPrice()).sum();
+            long lowStock = itemService.countLowStock();
+            long categories = itemService.countCategories();
+            double totalValue = itemService.calculateTotalValue();
             view.setStats(items.size(), (int) lowStock, (int) categories, totalValue);
             view.setStatusText(items.size() + " item(s) loaded");
         } catch (Exception e) {
@@ -60,7 +62,6 @@ public class MainController {
         }
     }
 
-    // ---------- CRUD handlers ----------
     private void handleAdd() {
         try {
             ItemFormController form = new ItemFormController(null, this::refreshItems);
@@ -96,7 +97,7 @@ public class MainController {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                     "Delete \"" + selected.getName() + "\"?", ButtonType.YES, ButtonType.NO);
             if (alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-                Item.delete(selected.getId());
+                itemService.delete(selected.getId());
                 refreshItems();
             }
         } catch (Exception e) {
@@ -105,7 +106,6 @@ public class MainController {
         }
     }
 
-    // ---------- report and logout ----------
     private void handleReport() {
         try {
             new ReportController(currentUser).show(view::showOverlay, view::hideOverlay);

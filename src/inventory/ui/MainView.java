@@ -2,7 +2,7 @@ package inventory.ui;
 
 // ---------- imports ----------
 import inventory.design.ThemeManager;
-import inventory.Item;
+import inventory.model.Item;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;

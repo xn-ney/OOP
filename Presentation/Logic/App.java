@@ -1,6 +1,6 @@
 package inventory;
 
-// ---------- imports ----------
+import inventory.controller.LoginController;
 import inventory.design.ThemeManager;
 import inventory.ui.IconFactory;
 import javafx.application.Application;
@@ -16,7 +16,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         stage.setMinWidth(1280);
-        stage.setMinHeight(580);
+        stage.setMinHeight(720);
         stage.getIcons().add(IconFactory.stageIcon());
         ThemeManager.getInstance().setTheme("light");
         new LoginController(stage).show();

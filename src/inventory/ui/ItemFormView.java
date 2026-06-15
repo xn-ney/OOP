@@ -1,7 +1,7 @@
 package inventory.ui;
 
 // ---------- imports ----------
-import inventory.Item;
+import inventory.model.Item;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import java.util.function.Consumer;

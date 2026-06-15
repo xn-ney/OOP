@@ -1,11 +1,9 @@
-package inventory;
+package inventory.model;
 
-// ---------- imports ----------
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 
-// ---------- sqlite connection + schema ----------
 public class Database {
     private static final String URL = "jdbc:sqlite:inventory.db";
     private static Database instance;
@@ -29,7 +27,6 @@ public class Database {
         }
     }
 
-    // ---------- create tables and seed data ----------
     private void initSchema() {
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute("CREATE TABLE IF NOT EXISTS users (" +

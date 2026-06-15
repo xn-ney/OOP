@@ -2,7 +2,7 @@ package inventory.ui;
 
 // ---------- imports ----------
 import inventory.design.ThemeManager;
-import inventory.Item;
+import inventory.model.Item;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -111,6 +111,7 @@ public class MainView {
         table.getColumns().add(priceCol);
         table.getColumns().add(catCol);
         table.setItems(items);
+        table.getSortOrder().add(skuCol);
         table.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
 
         // --- workspace header and toolbar ---
@@ -188,7 +189,7 @@ public class MainView {
         overlayLayer.getStyleClass().add("root");
         overlayLayer.getChildren().addAll(mainContent, backdrop, overlayWrapper);
 
-        Scene scene = new Scene(overlayLayer, 1280, 580);
+        Scene scene = new Scene(overlayLayer, 1280, 720);
         ThemeManager.getInstance().registerScene(scene);
         stage.setTitle("Inventory Management System");
         stage.setScene(scene);

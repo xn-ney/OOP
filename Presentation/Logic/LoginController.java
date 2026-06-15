@@ -1,20 +1,20 @@
-package inventory;
+package inventory.controller;
 
-// ---------- imports ----------
 import inventory.design.ThemeManager;
+import inventory.model.User;
+import inventory.model.AuthService;
 import inventory.ui.LoginView;
 import javafx.stage.Stage;
 
-// ---------- handles login flow ----------
 public class LoginController {
     private final Stage stage;
-    private User currentUser;
+    private final AuthService authService;
 
     public LoginController(Stage stage) {
         this.stage = stage;
+        this.authService = new AuthService();
     }
 
-    // ---------- show login screen ----------
     public void show() {
         LoginView view = new LoginView(stage);
 
@@ -26,11 +26,10 @@ public class LoginController {
                 return;
             }
             try {
-                User user = User.findByUsername(username);
-                if (user != null && user.getPassword().equals(password)) {
+                User user = authService.authenticate(username, password);
+                if (user != null) {
                     view.clearError();
-                    currentUser = user;
-                    new MainController(stage, currentUser).show();
+                    new MainController(stage, user).show();
                 } else {
                     view.showError("Invalid username or password");
                     view.getPassField().clear();

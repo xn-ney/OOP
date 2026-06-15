@@ -1,6 +1,6 @@
 package inventory;
 
-// ---------- imports ----------
+import inventory.controller.LoginController;
 import inventory.design.ThemeManager;
 import inventory.ui.IconFactory;
 import javafx.application.Application;

@@ -102,6 +102,7 @@ public class LoginView {
         loginBtn = new Button("Sign In", IconFactory.icon("logout"));
         loginBtn.getStyleClass().addAll("btn", "btn-primary");
         loginBtn.setPrefWidth(260);
+        loginBtn.setMaxWidth(Double.MAX_VALUE);
 
         errorLabel = new Label();
         errorLabel.getStyleClass().addAll("error-label", "error-box");
@@ -131,7 +132,7 @@ public class LoginView {
 
         VBox root = new VBox(header, split);
 
-        Scene scene = new Scene(root, 1280, 580);
+        Scene scene = new Scene(root, 1280, 720);
         scene.widthProperty().addListener((obs, oldVal, newVal) -> {
             brandPanel.setPrefWidth(newVal.doubleValue() * 0.42);
         });
